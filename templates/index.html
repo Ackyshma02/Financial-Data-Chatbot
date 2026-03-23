@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Financial AI Chatbot</title>
+
+<style>
+
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background:#f4f6f9;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.chat-container{
+    width:500px;
+    height:650px;
+    background:white;
+    border-radius:10px;
+    box-shadow:0px 0px 10px rgba(0,0,0,0.2);
+    display:flex;
+    flex-direction:column;
+}
+
+.header{
+    background:#2c3e50;
+    color:white;
+    padding:15px;
+    font-size:20px;
+    text-align:center;
+}
+
+.chat-box{
+    flex:1;
+    padding:15px;
+    overflow-y:auto;
+}
+
+.message{
+    margin-bottom:15px;
+}
+
+.user{
+    text-align:right;
+}
+
+.user .bubble{
+    background:#3498db;
+    color:white;
+    display:inline-block;
+    padding:10px 14px;
+    border-radius:15px;
+}
+
+.bot .bubble{
+    background:#ecf0f1;
+    display:inline-block;
+    padding:10px 14px;
+    border-radius:15px;
+}
+
+.input-area{
+    display:flex;
+    border-top:1px solid #ddd;
+}
+
+input{
+    flex:1;
+    padding:12px;
+    border:none;
+    outline:none;
+    font-size:16px;
+}
+
+button{
+    padding:12px 20px;
+    border:none;
+    background:#3498db;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#2980b9;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="chat-container">
+
+<div class="header">
+Financial AI Chatbot
+</div>
+
+<div class="chat-box" id="chatBox"></div>
+
+<div class="input-area">
+<input type="text" id="message" placeholder="Ask about revenue, income, assets..." onkeypress="handleEnter(event)">
+<button onclick="sendMessage()">Send</button>
+</div>
+
+</div>
+
+
+<script>
+
+function appendMessage(text, sender){
+
+    const chatBox = document.getElementById("chatBox");
+
+    const messageDiv = document.createElement("div");
+    messageDiv.classList.add("message", sender);
+
+    const bubble = document.createElement("div");
+    bubble.classList.add("bubble");
+    bubble.innerText = text;
+
+    messageDiv.appendChild(bubble);
+    chatBox.appendChild(messageDiv);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+
+function sendMessage(){
+
+    const input = document.getElementById("message");
+    const message = input.value.trim();
+
+    if(message === "") return;
+
+    appendMessage(message,"user");
+
+    input.value="";
+
+    fetch("/chat",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({message:message})
+    })
+
+    .then(response => response.json())
+
+    .then(data => {
+        appendMessage(data.reply,"bot");
+    });
+
+}
+
+
+function handleEnter(event){
+    if(event.key === "Enter"){
+        sendMessage();
+    }
+}
+
+</script>
+
+</body>
+</html>
